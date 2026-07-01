@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{{ student.name }}'s Result — Student RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start">
+    <div>
+      <h1>{{ student.name }}'s Result</h1>
+      <p>{{ student.roll_no }} &nbsp;·&nbsp; {{ student.branch }} &nbsp;·&nbsp; Semester {{ student.semester }}</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn" style="background:var(--border);color:var(--text)">← Back</a>
+  </div>
+</div>
+
+<div class="result-summary">
+  <div class="rs-card">
+    <div class="val">{{ results|length }}</div>
+    <div class="lbl">Subjects</div>
+  </div>
+  <div class="rs-card">
+    <div class="val">{{ overall_pct }}%</div>
+    <div class="lbl">Overall Score</div>
+  </div>
+  <div class="rs-card">
+    <div class="val">{{ overall_grade }}</div>
+    <div class="lbl">Overall Grade</div>
+  </div>
+  <div class="rs-card">
+    <div class="val">{{ results|selectattr('grade','eq','F')|list|length }}</div>
+    <div class="lbl">Failed</div>
+  </div>
+</div>
+
+{% if results %}
+<div class="card">
+  <div class="section-label" style="margin-bottom:1rem">Subject-wise Breakdown</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Subject</th><th>Code</th><th>Exam</th><th>Marks</th><th>Percentage</th><th>Grade</th></tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td style="font-weight:500">{{ r.subject }}</td>
+          <td><code style="background:var(--surface);padding:2px 6px;border-radius:4px;font-size:12px">{{ r.code }}</code></td>
+          <td style="color:var(--muted)">{{ r.exam }}</td>
+          <td>{{ r.marks }} / {{ r.max }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress" style="width:80px">
+                <div class="progress-fill" style="width:{{ r.pct }}%;background:{% if r.pct >= 70 %}#22c55e{% elif r.pct >= 50 %}#f59e0b{% else %}#ef4444{% endif %}"></div>
+              </div>
+              <span>{{ r.pct }}%</span>
+            </div>
+          </td>
+          <td>
+            {% set gc = {'O':'grade-O','A+':'grade-Ap','A':'grade-A','B+':'grade-Bp','B':'grade-B','C':'grade-C','F':'grade-F'} %}
+            <span class="grade {{ gc.get(r.grade,'grade-F') }}">{{ r.grade }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:2.5rem;color:var(--muted)">
+  <div style="font-size:40px;margin-bottom:10px">📋</div>
+  <p>No results entered for this student yet.</p>
+  <a href="{{ url_for('add_result') }}" class="btn btn-primary" style="margin-top:12px;display:inline-flex">Add Result Now</a>
+</div>
+{% endif %}
+{% endblock %}

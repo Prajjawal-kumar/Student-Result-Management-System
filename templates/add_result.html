@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Add Result — Student RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>Add / Update Result</h1>
+  <p>Enter marks for a student. If a result already exists for the same student + subject + exam type, it will be updated.</p>
+</div>
+
+<div class="card" style="max-width:560px">
+  <form method="POST">
+    <div class="form-group">
+      <label>Select Student</label>
+      <select name="student_id" required>
+        <option value="">Choose a student...</option>
+        {% for s in students %}
+        <option value="{{ s.id }}">{{ s.name }} ({{ s.roll_no }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Select Subject</label>
+      <select name="subject_id" required>
+        <option value="">Choose a subject...</option>
+        {% for s in subjects %}
+        <option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Marks Obtained</label>
+        <input type="number" name="marks" step="0.5" min="0" placeholder="e.g. 78" required>
+      </div>
+      <div class="form-group">
+        <label>Maximum Marks</label>
+        <input type="number" name="max_marks" step="0.5" min="1" value="100" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Exam Type</label>
+      <select name="exam_type" required>
+        <option value="">Select exam type</option>
+        <option value="Midterm">Midterm</option>
+        <option value="Final">Final</option>
+        <option value="Internal">Internal Assessment</option>
+        <option value="Practical">Practical</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:0.5rem">
+      <button type="submit" class="btn btn-primary">Save Result</button>
+      <a href="{{ url_for('dashboard') }}" class="btn" style="background:var(--border);color:var(--text)">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

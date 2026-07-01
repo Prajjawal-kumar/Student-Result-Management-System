@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}My Results — Student RMS{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>My Results</h1>
+  <p>View your academic performance and grades</p>
+</div>
+
+{% if student %}
+<div class="card" style="margin-bottom:1.25rem">
+  <div class="section-label" style="margin-bottom:10px">Student Information</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem">
+    <div><div style="font-size:11px;color:var(--muted)">Name</div><div style="font-weight:500;margin-top:2px">{{ student.name }}</div></div>
+    <div><div style="font-size:11px;color:var(--muted)">Roll No</div><div style="font-weight:500;margin-top:2px">{{ student.roll_no }}</div></div>
+    <div><div style="font-size:11px;color:var(--muted)">Branch</div><div style="font-weight:500;margin-top:2px">{{ student.branch }}</div></div>
+    <div><div style="font-size:11px;color:var(--muted)">Semester</div><div style="font-weight:500;margin-top:2px">Semester {{ student.semester }}</div></div>
+  </div>
+</div>
+
+{% if results %}
+<div class="result-summary">
+  <div class="rs-card">
+    <div class="val">{{ results|length }}</div>
+    <div class="lbl">Subjects</div>
+  </div>
+  <div class="rs-card">
+    <div class="val">{{ overall_pct }}%</div>
+    <div class="lbl">Overall Score</div>
+  </div>
+  <div class="rs-card">
+    <div class="val">{{ overall_grade }}</div>
+    <div class="lbl">Overall Grade</div>
+  </div>
+  <div class="rs-card">
+    <div class="val">{{ results|selectattr('grade','eq','F')|list|length }}</div>
+    <div class="lbl">Failed Subjects</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-label" style="margin-bottom:1rem">Subject-wise Results</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Subject</th>
+          <th>Code</th>
+          <th>Exam Type</th>
+          <th>Marks</th>
+          <th>Percentage</th>
+          <th>Grade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td style="font-weight:500">{{ r.subject }}</td>
+          <td><code style="background:var(--surface);padding:2px 6px;border-radius:4px;font-size:12px">{{ r.code }}</code></td>
+          <td style="color:var(--muted)">{{ r.exam }}</td>
+          <td>{{ r.marks }}/{{ r.max }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="progress" style="width:80px">
+                <div class="progress-fill" style="width:{{ r.pct }}%;background:{% if r.pct >= 70 %}#22c55e{% elif r.pct >= 50 %}#f59e0b{% else %}#ef4444{% endif %}"></div>
+              </div>
+              <span style="font-size:13px">{{ r.pct }}%</span>
+            </div>
+          </td>
+          <td>
+            {% set gc = {'O':'grade-O','A+':'grade-Ap','A':'grade-A','B+':'grade-Bp','B':'grade-B','C':'grade-C','F':'grade-F'} %}
+            <span class="grade {{ gc.get(r.grade, 'grade-F') }}">{{ r.grade }}</span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:2.5rem">
+  <div style="font-size:40px;margin-bottom:10px">📋</div>
+  <p style="color:var(--muted)">No results published yet. Check back later.</p>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card" style="text-align:center;padding:2.5rem">
+  <div style="font-size:40px;margin-bottom:10px">⚠️</div>
+  <p style="color:var(--muted)">Your student profile hasn't been set up yet. Contact your admin.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,4 +1,4 @@
-# 🎓 Student Result Management System
+# Student Result Management System
 
 A full-stack web application built with **Flask + SQLAlchemy + SQLite** featuring role-based authentication for Admin and Student users.
 
